@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCM de Apiai - Sistema de Ocorrencias</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1a56db;
+            --secondary-color: #0e9f6e;
+            --accent-color: #e02424;
+            --light-color: #f3f4f6;
+            --dark-color: #1f2937;
+            --success-color: #0e9f6e;
+            --warning-color: #f59e0b;
+            --danger-color: #e02424;
+            --spark-color: #9061f9;
+            --radio-color: #3f83f8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .login-logo {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .login-title {
+            font-size: 1.8rem;
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .login-subtitle {
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1e40af 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+        }
+        
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-icon {
+            font-size: 1.1rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.1);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #1e40af;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #0c7c5a;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c81e1e;
+        }
+        
+        .btn-spark {
+            background-color: var(--spark-color);
+        }
+        
+        .btn-spark:hover {
+            background-color: #7c3aed;
+        }
+        
+        .btn-radio {
+            background-color: var(--radio-color);
+        }
+        
+        .btn-radio:hover {
+            background-color: #1c64f2;
+        }
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .filters .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .occurrence-list, .people-list, .vehicle-list, .vtr-list, .spark-list {
+            margin-top: 20px;
+        }
+        
+        .occurrence-item, .people-item, .vehicle-item, .vtr-item, .admin-item, .spark-item {
+            background: white;
+            border-left: 4px solid var(--secondary-color);
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            position: relative;
+            transition: transform 0.2s;
+        }
+        
+        .occurrence-item:hover, .people-item:hover, .vehicle-item:hover, .vtr-item:hover, .admin-item:hover, .spark-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .occurrence-item.pendente {
+            border-left-color: var(--warning-color);
+        }
+        
+        .occurrence-item.atendido {
+            border-left-color: var(--success-color);
+        }
+        
+        .spark-item {
+            border-left-color: var(--spark-color);
+        }
+        
+        .occurrence-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .occurrence-date {
+            color: #6b7280;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .occurrence-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pendente {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+        
+        .status-atendido {
+            background-color: #d1fae5;
+            color: #059669;
+        }
+        
+        .status-entregue {
+            background-color: #dbeafe;
+            color: #3b82f6;
+        }
+        
+        .status-recebida {
+            background-color: #ede9fe;
+            color: #8b5cf6;
+        }
+        
+        .occurrence-details {
+            margin-top: 15px;
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: border-color 0.3s;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .action-buttons {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 6px;
+            background-color: var(--light-color);
+            color: var(--dark-color);
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-btn.edit {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .action-btn.delete {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .action-btn.status {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .grid-4 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        .export-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .admin-only {
+            display: none;
+        }
+        
+        .admin-logged-in .admin-only {
+            display: flex;
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .spark-icon {
+            color: var(--spark-color);
+        }
+        
+        .radio-icon {
+            color: var(--radio-color);
+        }
+        
+        .occurrence-icon {
+            color: var(--primary-color);
+        }
+        
+        .people-icon {
+            color: var(--secondary-color);
+        }
+        
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+            
+            .filters .form-group {
+                width: 100%;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 15px;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            .export-options {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 15px;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="login-page" class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h1 class="login-title">Sistema GCM de Apiai</h1>
+        <p class="login-subtitle">Acesso Restrito ao Sistema de Ocorrencias</p>
+        <div class="form-group">
+            <label for="admin-password">Senha de Administracao:</label>
+            <input type="password" id="admin-password" placeholder="Digite a senha administrativa">
+        </div>
+        <button id="login-btn" class="btn-success">
+            <i class="fas fa-sign-in-alt"></i> Acessar Sistema
+        </button>
+        <p id="login-message" style="color: red; margin-top: 15px; display: none;">
+            <i class="fas fa-exclamation-circle"></i> Senha incorreta!
+        </p>
+    </div>
+
+    <div id="app" class="hidden">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="logo-text">GCM de Apiai</div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active" data-tab="dashboard"><i class="fas fa-home nav-icon"></i> Inicio</a></li>
+                    <li><a href="#" data-tab="occurrence"><i class="fas fa-exclamation-circle nav-icon"></i> Ocorrencias</a></li>
+                    <li><a href="#" data-tab="people"><i class="fas fa-users nav-icon"></i> Pessoas</a></li>
+                    <li><a href="#" data-tab="vehicles"><i class="fas fa-car nav-icon"></i> Veiculos</a></li>
+                    <li><a href="#" data-tab="vtr"><i class="fas fa-truck nav-icon"></i> Viaturas</a></li>
+                    <li><a href="#" data-tab="spark" class="admin-only"><i class="fas fa-walkie-talkie nav-icon"></i> Spark/Radio</a></li>
+                    <li><a href="#" data-tab="admin" class="admin-only"><i class="fas fa-cog nav-icon"></i> Administracao</a></li>
+                    <li><a href="#" data-tab="reports"><i class="fas fa-chart-bar nav-icon"></i> Relatorios</a></li>
+                    <li><a href="#" id="logout-btn" class="admin-only"><i class="fas fa-sign-out-alt nav-icon"></i> Sair</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <div class="container">
+            <!-- Dashboard -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon occurrence-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-value" id="total-ocorrencias">0</div>
+                        <div class="stat-label">Ocorrencias Registradas</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-value" id="total-pessoas">0</div>
+                        <div class="stat-label">Pessoas Abordadas</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="stat-value" id="total-veiculos">0</div>
+                        <div class="stat-label">Veiculos Abordados</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon spark-icon">
+                            <i class="fas fa-walkie-talkie"></i>
+                        </div>
+                        <div class="stat-value" id="total-sparks">0</div>
+                        <div class="stat-label">Spark/Radio Registrados</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-exclamation-circle"></i> Ultimas Ocorrencias</h2>
+                    <div id="recent-occurrences" class="occurrence-list">
+                        <!-- Ultimas ocorrencias serao carregadas aqui -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Ocorrencias -->
+            <div id="occurrence-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-exclamation-circle"></i> Cadastro de Ocorrencia</h2>
+                    <form id="occurrence-form">
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="solicitante">Solicitante</label>
+                                <input type="text" id="solicitante" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="endereco">Endereco</label>
+                                <input type="text" id="endereco" required>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="bairro">Bairro</label>
+                                <input type="text" id="bairro" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="vtr">VTR Despachada</label>
+                                <select id="vtr" required>
+                                    <option value="">Selecione uma viatura</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="tipo">Tipo de Ocorrencia</label>
+                                <select id="tipo" required>
+                                    <option value="">Selecione o tipo</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="atendimento">Status de Atendimento</label>
+                                <select id="atendimento" required>
+                                    <option value="">Selecione o status</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="detalhes">Detalhes (Opcional)</label>
+                            <textarea id="detalhes"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-success">
+                            <i class="fas fa-save"></i> Registrar Ocorrencia
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-filter"></i> Filtros</h2>
+                    <div class="filters">
+                        <div class="form-group">
+                            <label for="filter-status">Status</label>
+                            <select id="filter-status">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filter-bairro">Bairro</label>
+                            <select id="filter-bairro">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filter-vtr">VTR</label>
+                            <select id="filter-vtr">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filter-tipo">Tipo</label>
+                            <select id="filter-tipo">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filter-date-start">Data Inicio</label>
+                            <input type="date" id="filter-date-start">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filter-date-end">Data Fim</label>
+                            <input type="date" id="filter-date-end">
+                        </div>
+                    </div>
+                    
+                    <button id="apply-filters" class="btn-success">
+                        <i class="fas fa-filter"></i> Aplicar Filtros
+                    </button>
+                    <button id="clear-filters" class="btn-warning">
+                        <i class="fas fa-times"></i> Limpar Filtros
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Ocorrencias Registradas</h2>
+                    <div id="occurrence-list" class="occurrence-list">
+                        <!-- As ocorrencias serao carregadas aqui via JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Pessoas Abordadas -->
+            <div id="people-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-users"></i> Pessoas Abordadas</h2>
+                    <form id="people-form">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label for="pessoa-nome">Nome</label>
+                                <input type="text" id="pessoa-nome" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pessoa-cpf">CPF</label>
+                                <input type="text" id="pessoa-cpf" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pessoa-tipo">Tipo de Abordagem</label>
+                                <select id="pessoa-tipo" required>
+                                    <option value="">Selecione o tipo</option>
+                                    <option value="FISCALIZATORIA">FISCALIZATORIA</option>
+                                    <option value="FUNDADA SUSPEITA">FUNDADA SUSPEITA</option>
+                                    <option value="INFRATOR DA LEI">INFRATOR DA LEI</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="pessoa-detalhes">Detalhes</label>
+                            <textarea id="pessoa-detalhes"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-success">
+                            <i class="fas fa-save"></i> Registrar Pessoa
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Pessoas Registradas</h2>
+                    <div id="people-list" class="people-list">
+                        <!-- As pessoas serao carregadas aqui via JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Veiculos Abordados -->
+            <div id="vehicles-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-car"></i> Veiculos Abordados</h2>
+                    <form id="vehicle-form">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label for="veiculo-condutor">Condutor</label>
+                                <input type="text" id="veiculo-condutor" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="veiculo-cpf">CPF</label>
+                                <input type="text" id="veiculo-cpf" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="veiculo-cnh">CNH</label>
+                                <input type="text" id="veiculo-cnh" required>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label for="veiculo-placa">Placa</label>
+                                <input type="text" id="veiculo-placa" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="veiculo-bairro">Bairro</label>
+                                <input type="text" id="veiculo-bairro" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="veiculo-tipo">Tipo de Veiculo</label>
+                                <select id="veiculo-tipo" required>
+                                    <option value="">Selecione o tipo</option>
+                                    <option value="CARRO">CARRO</option>
+                                    <option value="MOTO">MOTO</option>
+                                    <option value="OUTRO">OUTRO</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="veiculo-detalhes">Detalhes</label>
+                            <textarea id="veiculo-detalhes"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-success">
+                            <i class="fas fa-save"></i> Registrar Veiculo
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Veiculos Registrados</h2>
+                    <div id="vehicle-list" class="vehicle-list">
+                        <!-- Os veiculos serao carregadas aqui via JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Viaturas -->
+            <div id="vtr-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-truck"></i> Controle de Viaturas</h2>
+                    <form id="vtr-form">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label for="vtr-nome">Identificacao da Viatura</label>
+                                <input type="text" id="vtr-nome" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="vtr-km-inicial">Km Inicial</label>
+                                <input type="number" id="vtr-km-inicial" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="vtr-km-final">Km Final</label>
+                                <input type="number" id="vtr-km-final" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="vtr-observacao">Observacoes</label>
+                            <textarea id="vtr-observacao"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-success">
+                            <i class="fas fa-save"></i> Registrar Viatura
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Viaturas Registradas</h2>
+                    <div id="vtr-list" class="vtr-list">
+                        <!-- As viaturas serao carregadas aqui via JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Spark/Radio -->
+            <div id="spark-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-walkie-talkie"></i> Controle de Spark/Radio</h2>
+                    <form id="spark-form">
+                        <div class="grid-3">
+                            <div class="form-group">
+                                <label for="spark-usuario">Usuario</label>
+                                <select id="spark-usuario" required>
+                                    <option value="">Selecione o usuario</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="spark-arma">Numero da Arma (Spark)</label>
+                                <select id="spark-arma" required>
+                                    <option value="">Selecione a arma</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="spark-agente">Entregue por</label>
+                                <select id="spark-agente" required>
+                                    <option value="">Selecione o agente</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label for="spark-radio">Numero do Radio</label>
+                                <select id="spark-radio" required>
+                                    <option value="">Selecione o radio</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="spark-cartuchos">Quantidade de Cartuchos</label>
+                                <input type="number" id="spark-cartuchos" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="spark-detalhes">Detalhes/Observacoes</label>
+                            <textarea id="spark-detalhes"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-spark">
+                            <i class="fas fa-save"></i> Registrar Controle
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2><i class="fas fa-list"></i> Registros de Spark/Radio</h2>
+                    <div id="spark-list" class="spark-list">
+                        <!-- Os registros de spark/radio serao carregados aqui via JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Administracao -->
+            <div id="admin-tab" class="tab-content">
+                <div class="tabs">
+                    <div class="tab active" data-subtab="vtr-types">Viaturas</div>
+                    <div class="tab" data-subtab="occurrence-types">Tipos de Ocorrencia</div>
+                    <div class="tab" data-subtab="status-types">Status de Atendimento</div>
+                    <div class="tab" data-subtab="spark-admin">Spark/Radio</div>
+                    <div class="tab" data-subtab="default-options">Opcoes Padrao</div>
+                </div>
+                
+                <div id="vtr-types-subtab" class="subtab-content active">
+                    <div class="card">
+                        <h2><i class="fas fa-truck"></i> Gerenciamento de Viaturas</h2>
+                        <form id="vtr-type-form">
+                            <div class="form-group">
+                                <label for="vtr-type-name">Nome da Viatura</label>
+                                <input type="text" id="vtr-type-name" required>
+                            </div>
+                            
+                            <button type="submit" class="btn-success">
+                                <i class="fas fa-plus"></i> Adicionar Viatura
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-list"></i> Viaturas Cadastradas</h2>
+                        <div id="vtr-type-list" class="admin-list">
+                            <!-- As viaturas serao carregadas aqui via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="occurrence-types-subtab" class="subtab-content">
+                    <div class="card">
+                        <h2><i class="fas fa-exclamation-circle"></i> Gerenciamento de Tipos de Ocorrencia</h2>
+                        <form id="occurrence-type-form">
+                            <div class="form-group">
+                                <label for="occurrence-type-name">Tipo de Ocorrencia</label>
+                                <input type="text" id="occurrence-type-name" required>
+                            </div>
+                            
+                            <button type="submit" class="btn-success">
+                                <i class="fas fa-plus"></i> Adicionar Tipo
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-list"></i> Tipos de Ocorrencia Cadastrados</h2>
+                        <div id="occurrence-type-list" class="admin-list">
+                            <!-- Os tipos de ocorrencia serao carregados aqui via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="status-types-subtab" class="subtab-content">
+                    <div class="card">
+                        <h2><i class="fas fa-check-circle"></i> Gerenciamento de Status de Atendimento</h2>
+                        <form id="status-type-form">
+                            <div class="form-group">
+                                <label for="status-type-name">Status de Atendimento</label>
+                                <input type="text" id="status-type-name" required>
+                            </div>
+                            
+                            <button type="submit" class="btn-success">
+                                <i class="fas fa-plus"></i> Adicionar Status
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-list"></i> Status de Atendimento Cadastrados</h2>
+                        <div id="status-type-list" class="admin-list">
+                            <!-- Os status de atendimento serao carregados aqui via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="spark-admin-subtab" class="subtab-content">
+                    <div class="grid-3">
+                        <div class="card">
+                            <h2><i class="fas fa-user"></i> Gerenciamento de Usuarios</h2>
+                            <form id="spark-user-form">
+                                <div class="form-group">
+                                    <label for="spark-user-name">Nome do Usuario</label>
+                                    <input type="text" id="spark-user-name" required>
+                                </div>
+                                
+                                <button type="submit" class="btn-success">
+                                    <i class="fas fa-plus"></i> Adicionar Usuario
+                                </button>
+                            </form>
+                            
+                            <div class="admin-list" id="spark-user-list" style="margin-top: 20px;">
+                                <!-- Lista de usuarios sera carregada aqui -->
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h2><i class="fas fa-gun"></i> Gerenciamento de Armas</h2>
+                            <form id="spark-gun-form">
+                                <div class="form-group">
+                                    <label for="spark-gun-number">Numero da Arma</label>
+                                    <input type="text" id="spark-gun-number" required>
+                                </div>
+                                
+                                <button type="submit" class="btn-spark">
+                                    <i class="fas fa-plus"></i> Adicionar Arma
+                                </button>
+                            </form>
+                            
+                            <div class="admin-list" id="spark-gun-list" style="margin-top: 20px;">
+                                <!-- Lista de armas sera carregada aqui -->
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h2><i class="fas fa-walkie-talkie"></i> Gerenciamento de Radios</h2>
+                            <form id="spark-radio-form">
+                                <div class="form-group">
+                                    <label for="spark-radio-number">Numero do Radio</label>
+                                    <input type="text" id="spark-radio-number" required>
+                                </div>
+                                
+                                <button type="submit" class="btn-radio">
+                                    <i class="fas fa-plus"></i> Adicionar Radio
+                                </button>
+                            </form>
+                            
+                            <div class="admin-list" id="spark-radio-list" style="margin-top: 20px;">
+                                <!-- Lista de radios sera carregada aqui -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2><i class="fas fa-users"></i> Gerenciamento de Agentes</h2>
+                        <form id="spark-agent-form">
+                            <div class="form-group">
+                                <label for="spark-agent-name">Nome do Agente</label>
+                                <input type="text" id="spark-agent-name" required>
+                            </div>
+                            
+                            <button type="submit" class="btn-success">
+                                <i class="fas fa-plus"></i> Adicionar Agente
+                            </button>
+                        </form>
+                        
+                        <div class="admin-list" id="spark-agent-list" style="margin-top: 20px;">
+                            <!-- Lista de agentes sera carregada aqui -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="default-options-subtab" class="subtab-content">
+                    <div class="card">
+                        <h2><i class="fas fa-cog"></i> Opcoes Padrao do Sistema</h2>
+                        <p>Use os botoes abaixo para restaurar as opcoes padrao do sistema.</p>
+                        
+                        <button id="restore-vtrs" class="btn-warning">
+                            <i class="fas fa-undo"></i> Restaurar Viaturas Padrao
+                        </button>
+                        <button id="restore-types" class="btn-warning">
+                            <i class="fas fa-undo"></i> Restaurar Tipos de Ocorrencia Padrao
+                        </button>
+                        <button id="restore-status" class="btn-warning">
+                            <i class="fas fa-undo"></i> Restaurar Status Padrao
+                        </button>
+                        <button id="restore-spark" class="btn-warning">
+                            <i class="fas fa-undo"></i> Restaurar Spark/Radio Padrao
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Aba de Relatorios -->
+            <div id="reports-tab" class="tab-content">
+                <div class="card">
+                    <h2><i class="fas fa-chart-bar"></i> Relatorios</h2>
+                    
+                    <div class="filters">
+                        <div class="form-group">
+                            <label for="report-type">Tipo de Relatorio</label>
+                            <select id="report-type">
+                                <option value="occurrence">Ocorrencias</option>
+                                <option value="people">Pessoas Abordadas</option>
+                                <option value="vehicles">Veiculos Abordados</option>
+                                <option value="vtr">Viaturas</option>
+                                <option value="spark">Spark/Radio</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="report-date-start">Data Inicio</label>
+                            <input type="date" id="report-date-start">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="report-date-end">Data Fim</label>
+                            <input type="date" id="report-date-end">
+                        </div>
+                    </div>
+                    
+                    <button id="generate-report" class="btn-success">
+                        <i class="fas fa-sync"></i> Gerar Relatorio
+                    </button>
+                    
+                    <div class="export-options">
+                        <button id="export-json" class="btn-success">
+                            <i class="fas fa-file-code"></i> Exportar JSON
+                        </button>
+                        <button id="export-csv" class="btn-success">
+                            <i class="fas fa-file-csv"></i> Exportar CSV
+                        </button>
+                        <button id="export-pdf" class="btn-success">
+                            <i class="fas fa-file-pdf"></i> Exportar PDF
+                        </button>
+                        <button id="print-report" class="btn-success">
+                            <i class="fas fa-print"></i> Imprimir
+                        </button>
+                    </div>
+                    
+                    <div id="report-result" class="occurrence-list" style="margin-top: 20px;">
+                        <!-- O relatorio sera exibido aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variaveis globais
+        let db;
+        const DB_NAME = "GCM_Apiai";
+        const DB_VERSION = 4;
+        let currentChart = null;
+        let isAdmin = false;
+        const ADMIN_PASSWORD = "2vrniea6"; // Senha especifica para acesso administrativo
+        
+        // Inicializacao do banco de dados
+        document.addEventListener('DOMContentLoaded', init);
+        
+        function init() {
+            // Configurar evento de login
+            document.getElementById('login-btn').addEventListener('click', handleLogin);
+            document.getElementById('logout-btn').addEventListener('click', handleLogout);
+            
+            // Inicializar o IndexedDB
+            initDB().then(() => {
+                // Verificar se já está logado
+                const savedLogin = localStorage.getItem('adminLoggedIn');
+                if (savedLogin === 'true') {
+                    isAdmin = true;
+                    showApp();
+                } else {
+                    document.getElementById('login-page').classList.remove('hidden');
+                }
+            }).catch(error => {
+                console.error("Erro ao inicializar o banco de dados:", error);
+            });
+        }
+        
+        function handleLogin() {
+            const password = document.getElementById('admin-password').value;
+            if (password === ADMIN_PASSWORD) {
+                isAdmin = true;
+                localStorage.setItem('adminLoggedIn', 'true');
+                showApp();
+            } else {
+                document.getElementById('login-message').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('login-message').style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function handleLogout() {
+            isAdmin = false;
+            localStorage.removeItem('adminLoggedIn');
+            document.getElementById('app').classList.add('hidden');
+            document.getElementById('login-page').classList.remove('hidden');
+            document.getElementById('admin-password').value = '';
+        }
+        
+        function showApp() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            
+            if (isAdmin) {
+                document.body.classList.add('admin-logged-in');
+            } else {
+                document.body.classList.remove('admin-logged-in');
+            }
+            
+            // Carregar opcoes dos selects
+            loadSelectOptions();
+            // Carregar ocorrencias
+            loadOccurrences();
+            // Carregar pessoas
+            loadPeople();
+            // Carregar veiculos
+            loadVehicles();
+            // Carregar viaturas
+            loadVTRs();
+            // Carregar spark/radio
+            loadSparkRadios();
+            // Carregar dados administrativos
+            loadAdminData();
+            // Carregar dashboard
+            loadDashboard();
+            // Configurar navegacao por abas
+            setupTabs();
+            // Configurar eventos dos filtros
+            setupFilters();
+            // Configurar eventos dos formularios
+            setupFormEvents();
+            // Configurar eventos administrativos
+            setupAdminEvents();
+            // Configurar eventos spark/radio
+            setupSparkEvents();
+        }
+        
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                
+                request.onerror = event => {
+                    reject("Erro ao abrir o banco de dados: " + event.target.errorCode);
+                };
+                
+                request.onsuccess = event => {
+                    db = event.target.result;
+                    resolve(db);
+                };
+                
+                request.onupgradeneeded = event => {
+                    const db = event.target.result;
+                    
+                    // Criar object store para ocorrencias
+                    if (!db.objectStoreNames.contains('occurrences')) {
+                        const occurrenceStore = db.createObjectStore('occurrences', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        // Criar indices para busca
+                        occurrenceStore.createIndex('solicitante', 'solicitante', { unique: false });
+                        occurrenceStore.createIndex('bairro', 'bairro', { unique: false });
+                        occurrenceStore.createIndex('vtr', 'vtr', { unique: false });
+                        occurrenceStore.createIndex('tipo', 'tipo', { unique: false });
+                        occurrenceStore.createIndex('atendimento', 'atendimento', { unique: false });
+                        occurrenceStore.createIndex('data', 'data', { unique: false });
+                    }
+                    
+                    // Criar object store para viaturas
+                    if (!db.objectStoreNames.contains('viaturas')) {
+                        const viaturaStore = db.createObjectStore('viaturas', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        viaturaStore.createIndex('nome', 'nome', { unique: true });
+                    }
+                    
+                    // Criar object store para tipos de ocorrencia
+                    if (!db.objectStoreNames.contains('tiposOcorrencia')) {
+                        const tipoStore = db.createObjectStore('tiposOcorrencia', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        tipoStore.createIndex('nome', 'nome', { unique: true });
+                    }
+                    
+                    // Criar object store para status de atendimento
+                    if (!db.objectStoreNames.contains('statusAtendimento')) {
+                        const statusStore = db.createObjectStore('statusAtendimento', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        statusStore.createIndex('nome', 'nome', { unique: true });
+                    }
+                    
+                    // Criar object store para pessoas abordadas
+                    if (!db.objectStoreNames.contains('pessoas')) {
+                        const pessoaStore = db.createObjectStore('pessoas', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        pessoaStore.createIndex('nome', 'nome', { unique: false });
+                        pessoaStore.createIndex('cpf', 'cpf', { unique: false });
+                        pessoaStore.createIndex('tipo', 'tipo', { unique: false });
+                        pessoaStore.createIndex('data', 'data', { unique: false });
+                    }
+                    
+                    // Criar object store para veiculos abordados
+                    if (!db.objectStoreNames.contains('veiculos')) {
+                        const veiculoStore = db.createObjectStore('veiculos', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        veiculoStore.createIndex('condutor', 'condutor', { unique: false });
+                        veiculoStore.createIndex('placa', 'placa', { unique: false });
+                        veiculoStore.createIndex('bairro', 'bairro', { unique: false });
+                        veiculoStore.createIndex('tipo', 'tipo', { unique: false });
+                        veiculoStore.createIndex('data', 'data', { unique: false });
+                    }
+                    
+                    // Criar object store para controle de viaturas
+                    if (!db.objectStoreNames.contains('controleViaturas')) {
+                        const vtrStore = db.createObjectStore('controleViaturas', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        vtrStore.createIndex('nome', 'nome', { unique: false });
+                        vtrStore.createIndex('data', 'data', { unique: false });
+                    }
+                    
+                    // Criar object store para spark/radio
+                    if (!db.objectStoreNames.contains('sparkRadio')) {
+                        const sparkStore = db.createObjectStore('sparkRadio', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        sparkStore.createIndex('usuario', 'usuario', { unique: false });
+                        sparkStore.createIndex('arma', 'arma', { unique: false });
+                        sparkStore.createIndex('agente', 'agente', { unique: false });
+                        sparkStore.createIndex('radio', 'radio', { unique: false });
+                        sparkStore.createIndex('status', 'status', { unique: false });
+                        sparkStore.createIndex('data', 'data', { unique: false });
+                    }
+                    
+                    // Criar object store para usuarios de spark/radio
+                    if (!db.objectStoreNames.contains('sparkUsuarios')) {
+                        const userStore = db.createObjectStore('sparkUsuarios', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        userStore.createIndex('nome', 'nome', { unique: true });
+                    }
+                    
+                    // Criar object store para armas de spark
+                    if (!db.objectStoreNames.contains('sparkArmas')) {
+                        const armaStore = db.createObjectStore('sparkArmas', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        armaStore.createIndex('numero', 'numero', { unique: true });
+                    }
+                    
+                    // Criar object store para agentes de spark
+                    if (!db.objectStoreNames.contains('sparkAgentes')) {
+                        const agenteStore = db.createObjectStore('sparkAgentes', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        agenteStore.createIndex('nome', 'nome', { unique: true });
+                    }
+                    
+                    // Criar object store para radios
+                    if (!db.objectStoreNames.contains('sparkRadios')) {
+                        const radioStore = db.createObjectStore('sparkRadios', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        
+                        radioStore.createIndex('numero', 'numero', { unique: true });
+                    }
+                    
+                    // Adicionar dados padrao
+                    request.transaction.oncomplete = () => {
+                        const transaction = db.transaction([
+                            'viaturas', 'tiposOcorrencia', 'statusAtendimento', 
+                            'sparkUsuarios', 'sparkArmas', 'sparkAgentes', 'sparkRadios'
+                        ], 'readwrite');
+                        
+                        // Dados padrao para viaturas
+                        const viaturaStore = transaction.objectStore('viaturas');
+                        const viaturasPadrao = [
+                            { nome: 'VTR 01' },
+                            { nome: 'VTR 02' },
+                            { nome: 'VTR 03' },
+                            { nome: 'VTR 04' }
+                        ];
+                        
+                        viaturasPadrao.forEach(viatura => {
+                            viaturaStore.add(viatura);
+                        });
+                        
+                        // Dados padrao para tipos de ocorrencia
+                        const tipoStore = transaction.objectStore('tiposOcorrencia');
+                        const tiposPadrao = [
+                            { nome: 'Fiscalizacao' },
+                            { nome: 'Atendimento a acidentes' },
+                            { nome: 'Apoio a eventos' },
+                            { nome: 'Patrulhamento preventivo' },
+                            { nome: 'Outros' }
+                        ];
+                        
+                        tiposPadrao.forEach(tipo => {
+                            tipoStore.add(tipo);
+                        });
+                        
+                        // Dados padrao para status de atendimento
+                        const statusStore = transaction.objectStore('statusAtendimento');
+                        const statusPadrao = [
+                            { nome: 'Pendente' },
+                            { nome: 'Atendido' }
+                        ];
+                        
+                        statusPadrao.forEach(status => {
+                            statusStore.add(status);
+                        });
+                        
+                        // Dados padrao para spark/radio
+                        const userStore = transaction.objectStore('sparkUsuarios');
+                        const usersPadrao = [
+                            { nome: 'Agente Silva' },
+                            { nome: 'Agente Santos' },
+                            { nome: 'Agente Oliveira' }
+                        ];
+                        
+                        usersPadrao.forEach(user => {
+                            userStore.add(user);
+                        });
+                        
+                        const armaStore = transaction.objectStore('sparkArmas');
+                        const armasPadrao = [
+                            { numero: 'SPK-001' },
+                            { numero: 'SPK-002' },
+                            { numero: 'SPK-003' }
+                        ];
+                        
+                        armasPadrao.forEach(arma => {
+                            armaStore.add(arma);
+                        });
+                        
+                        const agenteStore = transaction.objectStore('sparkAgentes');
+                        const agentesPadrao = [
+                            { nome: 'Sargento Costa' },
+                            { nome: 'Cabo Martins' }
+                        ];
+                        
+                        agentesPadrao.forEach(agente => {
+                            agenteStore.add(agente);
+                        });
+                        
+                        const radioStore = transaction.objectStore('sparkRadios');
+                        const radiosPadrao = [
+                            { numero: 'RAD-001' },
+                            { numero: 'RAD-002' },
+                            { numero: 'RAD-003' },
+                            { numero: 'RAD-004' }
+                        ];
+                        
+                        radiosPadrao.forEach(radio => {
+                            radioStore.add(radio);
+                        });
+                    };
+                };
+            });
+        }
+        
+        function loadSelectOptions() {
+            // Carregar viaturas
+            loadOptions('viaturas', 'vtr');
+            loadOptions('tiposOcorrencia', 'tipo');
+            loadOptions('statusAtendimento', 'atendimento');
+            
+            // Carregar opcoes para spark/radio
+            loadOptions('sparkUsuarios', 'spark-usuario');
+            loadOptions('sparkArmas', 'spark-arma');
+            loadOptions('sparkAgentes', 'spark-agente');
+            loadOptions('sparkRadios', 'spark-radio');
+            
+            // Carregar opcoes para os filtros
+            loadOptions('viaturas', 'filter-vtr');
+            loadOptions('tiposOcorrencia', 'filter-tipo');
+            loadOptions('statusAtendimento', 'filter-status');
+            loadBairrosForFilter();
+        }
+        
+        function loadOptions(storeName, selectId) {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                const select = document.getElementById(selectId);
+                if (!select) return;
+                
+                // Limpar opcoes exceto a primeira
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+                
+                request.result.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.nome || item.numero;
+                    option.textContent = item.nome || item.numero;
+                    select.appendChild(option);
+                });
+            };
+            
+            request.onerror = () => {
+                console.error(`Erro ao carregar opcoes de ${storeName}`);
+            };
+        }
+        
+        function loadBairrosForFilter() {
+            const transaction = db.transaction(['occurrences'], 'readonly');
+            const store = transaction.objectStore('occurrences');
+            const index = store.index('bairro');
+            const request = index.getAll();
+            
+            request.onsuccess = () => {
+                const select = document.getElementById('filter-bairro');
+                // Manter apenas a primeira opcao
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+                
+                // Obter bairros unicos
+                const bairrosUnicos = [...new Set(request.result.map(item => item.bairro))];
+                
+                bairrosUnicos.forEach(bairro => {
+                    const option = document.createElement('option');
+                    option.value = bairro;
+                    option.textContent = bairro;
+                    select.appendChild(option);
+                });
+            };
+            
+            request.onerror = () => {
+                console.error('Erro ao carregar bairros para filtro');
+            };
+        }
+        
+        function setupTabs() {
+            const tabLinks = document.querySelectorAll('nav a');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabLinks.forEach(link => {
+                link.addEventListener('click', e => {
+                    e.preventDefault();
+                    
+                    // Remover classe active de todas as abas e links
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    tabLinks.forEach(link => link.classList.remove('active'));
+                    
+                    // Adicionar classe active à aba e link clicados
+                    const tabId = link.getAttribute('data-tab') + '-tab';
+                    document.getElementById(tabId).classList.add('active');
+                    link.classList.add('active');
+                });
+            });
+            
+            // Configurar subtabas da administração
+            const adminTabs = document.querySelectorAll('#admin-tab .tab');
+            const adminTabContents = document.querySelectorAll('#admin-tab .subtab-content');
+            
+            adminTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Remover classe active de todas as subtabas
+                    adminTabContents.forEach(content => content.classList.remove('active'));
+                    adminTabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Adicionar classe active à subtaba clicada
+                    const subtabId = tab.getAttribute('data-subtab') + '-subtab';
+                    document.getElementById(subtabId).classList.add('active');
+                    tab.classList.add('active');
+                });
+            });
+        }
+        
+        function setupFilters() {
+            document.getElementById('apply-filters').addEventListener('click', loadOccurrences);
+            document.getElementById('clear-filters').addEventListener('click', () => {
+                document.getElementById('filter-status').value = '';
+                document.getElementById('filter-bairro').value = '';
+                document.getElementById('filter-vtr').value = '';
+                document.getElementById('filter-tipo').value = '';
+                document.getElementById('filter-date-start').value = '';
+                document.getElementById('filter-date-end').value = '';
+                loadOccurrences();
+            });
+        }
+        
+        function setupFormEvents() {
+            document.getElementById('occurrence-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerOccurrence();
+            });
+            
+            document.getElementById('people-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerPerson();
+            });
+            
+            document.getElementById('vehicle-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerVehicle();
+            });
+            
+            document.getElementById('vtr-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerVTR();
+            });
+            
+            document.getElementById('spark-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerSparkRadio();
+            });
+            
+            document.getElementById('generate-report').addEventListener('click', generateReport);
+        }
+        
+        function setupAdminEvents() {
+            document.getElementById('vtr-type-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addVTR();
+            });
+            
+            document.getElementById('occurrence-type-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addOccurrenceType();
+            });
+            
+            document.getElementById('status-type-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addStatusType();
+            });
+            
+            document.getElementById('restore-vtrs').addEventListener('click', restoreDefaultVTRs);
+            document.getElementById('restore-types').addEventListener('click', restoreDefaultTypes);
+            document.getElementById('restore-status').addEventListener('click', restoreDefaultStatus);
+            document.getElementById('restore-spark').addEventListener('click', restoreDefaultSpark);
+        }
+        
+        function setupSparkEvents() {
+            document.getElementById('spark-user-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addSparkUser();
+            });
+            
+            document.getElementById('spark-gun-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addSparkGun();
+            });
+            
+            document.getElementById('spark-agent-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addSparkAgent();
+            });
+            
+            document.getElementById('spark-radio-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addSparkRadioItem();
+            });
+        }
+        
+        function registerOccurrence() {
+            // Validar campos obrigatorios
+            if (document.getElementById('solicitante').value === '' ||
+                document.getElementById('endereco').value === '' ||
+                document.getElementById('bairro').value === '' ||
+                document.getElementById('vtr').selectedIndex === 0 ||
+                document.getElementById('tipo').selectedIndex === 0 ||
+                document.getElementById('atendimento').selectedIndex === 0) {
+                alert('Preencha todos os campos obrigatorios!');
+                return;
+            }
+            
+            const ocorrencia = {
+                solicitante: document.getElementById('solicitante').value,
+                endereco: document.getElementById('endereco').value,
+                bairro: document.getElementById('bairro').value,
+                vtr: document.getElementById('vtr').value,
+                tipo: document.getElementById('tipo').value,
+                detalhes: document.getElementById('detalhes').value,
+                atendimento: document.getElementById('atendimento').value,
+                data: new Date()
+            };
+            
+            addOccurrence(ocorrencia);
+        }
+        
+        function addOccurrence(ocorrencia) {
+            const transaction = db.transaction(['occurrences'], 'readwrite');
+            const store = transaction.objectStore('occurrences');
+            const request = store.add(ocorrencia);
+            
+            request.onsuccess = () => {
+                alert('Ocorrencia registrada com sucesso!');
+                document.getElementById('occurrence-form').reset();
+                loadOccurrences();
+                loadBairrosForFilter(); // Atualizar a lista de bairros no filtro
+                loadDashboard(); // Atualizar dashboard
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao registrar ocorrencia. Tente novamente.');
+            };
+        }
+        
+        function loadOccurrences() {
+            const transaction = db.transaction(['occurrences'], 'readonly');
+            const store = transaction.objectStore('occurrences');
+            let request;
+            
+            // Aplicar filtros se existirem
+            const statusFilter = document.getElementById('filter-status').value;
+            const bairroFilter = document.getElementById('filter-bairro').value;
+            const vtrFilter = document.getElementById('filter-vtr').value;
+            const tipoFilter = document.getElementById('filter-tipo').value;
+            const dateStartFilter = document.getElementById('filter-date-start').value;
+            const dateEndFilter = document.getElementById('filter-date-end').value;
+            
+            if (statusFilter || bairroFilter || vtrFilter || tipoFilter || dateStartFilter || dateEndFilter) {
+                // Se houver filtros, buscar todas as ocorrencias e filtrar manualmente
+                request = store.getAll();
+            } else {
+                // Sem filtros, buscar todas as ocorrencias ordenadas por data
+                request = store.index('data').openCursor(null, 'prev');
+            }
+            
+            const occurrenceList = document.getElementById('occurrence-list');
+            occurrenceList.innerHTML = '';
+            
+            if (statusFilter || bairroFilter || vtrFilter || tipoFilter || dateStartFilter || dateEndFilter) {
+                request.onsuccess = () => {
+                    let ocorrencias = request.result;
+                    
+                    // Aplicar filtros
+                    if (statusFilter) {
+                        ocorrencias = ocorrencias.filter(occ => occ.atendimento === statusFilter);
+                    }
+                    
+                    if (bairroFilter) {
+                        ocorrencias = ocorrencias.filter(occ => occ.bairro === bairroFilter);
+                    }
+                    
+                    if (vtrFilter) {
+                        ocorrencias = ocorrencias.filter(occ => occ.vtr === vtrFilter);
+                    }
+                    
+                    if (tipoFilter) {
+                        ocorrencias = ocorrencias.filter(occ => occ.tipo === tipoFilter);
+                    }
+                    
+                    if (dateStartFilter) {
+                        ocorrencias = ocorrencias.filter(occ => {
+                            const occDate = new Date(occ.data).toISOString().split('T')[0];
+                            return occDate >= dateStartFilter;
+                        });
+                    }
+                    
+                    if (dateEndFilter) {
+                        ocorrencias = ocorrencias.filter(occ => {
+                            const occDate = new Date(occ.data).toISOString().split('T')[0];
+                            return occDate <= dateEndFilter;
+                        });
+                    }
+                    
+                    // Ordenar por data (mais recente primeiro)
+                    ocorrencias.sort((a, b) => new Date(b.data) - new Date(a.data));
+                    
+                    if (ocorrencias.length === 0) {
+                        occurrenceList.innerHTML = '<p>Nenhuma ocorrencia encontrada com os filtros aplicados.</p>';
+                    } else {
+                        ocorrencias.forEach(ocorrencia => {
+                            occurrenceList.appendChild(createOccurrenceElement(ocorrencia));
+                        });
+                    }
+                };
+            } else {
+                request.onsuccess = () => {
+                    const cursor = request.result;
+                    if (cursor) {
+                        occurrenceList.appendChild(createOccurrenceElement(cursor.value));
+                        cursor.continue();
+                    } else if (occurrenceList.children.length === 0) {
+                        occurrenceList.innerHTML = '<p>Nenhuma ocorrencia registrada.</p>';
+                    }
+                };
+            }
+            
+            request.onerror = () => {
+                occurrenceList.innerHTML = '<p>Erro ao carregar ocorrencias.</p>';
+            };
+        }
+        
+        function createOccurrenceElement(ocorrencia) {
+            const div = document.createElement('div');
+            div.className = `occurrence-item ${ocorrencia.atendimento.toLowerCase()}`;
+            div.dataset.id = ocorrencia.id;
+            
+            const data = new Date(ocorrencia.data);
+            const dataFormatada = data.toLocaleString('pt-BR');
+            
+            div.innerHTML = `
+                <div class="occurrence-header">
+                    <div class="occurrence-date"><i class="fas fa-calendar"></i> ${dataFormatada}</div>
+                    <div class="occurrence-status status-${ocorrencia.atendimento.toLowerCase()}">
+                        ${ocorrencia.atendimento}
+                    </div>
+                </div>
+                <div><strong><i class="fas fa-user"></i> Solicitante:</strong> ${ocorrencia.solicitante}</div>
+                <div><strong><i class="fas fa-map-marker-alt"></i> Endereco:</strong> ${ocorrencia.endereco}</div>
+                <div><strong><i class="fas fa-map"></i> Bairro:</strong> ${ocorrencia.bairro}</div>
+                <div><strong><i class="fas fa-truck"></i> VTR:</strong> ${ocorrencia.vtr}</div>
+                <div><strong><i class="fas fa-tag"></i> Tipo:</strong> ${ocorrencia.tipo}</div>
+                ${ocorrencia.detalhes ? `<div class="occurrence-details"><strong><i class="fas fa-info-circle"></i> Detalhes:</strong> ${ocorrencia.detalhes}</div>` : ''}
+            `;
+            
+            // Adicionar botões de ação se for admin
+            if (isAdmin) {
+                const actionButtons = document.createElement('div');
+                actionButtons.className = 'action-buttons';
+                
+                const editBtn = document.createElement('button');
+                editBtn.className = 'action-btn edit';
+                editBtn.innerHTML = '<i class="fas fa-edit"></i> Editar Status';
+                editBtn.addEventListener('click', () => editOccurrenceStatus(ocorrencia));
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'action-btn delete';
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Excluir';
+                deleteBtn.addEventListener('click', () => deleteOccurrence(ocorrencia.id));
+                
+                actionButtons.appendChild(editBtn);
+                actionButtons.appendChild(deleteBtn);
+                div.appendChild(actionButtons);
+            }
+            
+            return div;
+        }
+        
+        function editOccurrenceStatus(ocorrencia) {
+            const novoStatus = prompt('Alterar status da ocorrencia:', ocorrencia.atendimento);
+            
+            if (novoStatus && novoStatus !== ocorrencia.atendimento) {
+                const transaction = db.transaction(['occurrences'], 'readwrite');
+                const store = transaction.objectStore('occurrences');
+                
+                // Atualizar o status
+                ocorrencia.atendimento = novoStatus;
+                
+                const request = store.put(ocorrencia);
+                
+                request.onsuccess = () => {
+                    alert('Status atualizado com sucesso!');
+                    loadOccurrences();
+                };
+                
+                request.onerror = () => {
+                    alert('Erro ao atualizar status.');
+                };
+            }
+        }
+        
+        function deleteOccurrence(id) {
+            if (confirm('Tem certeza que deseja excluir esta ocorrencia?')) {
+                const transaction = db.transaction(['occurrences'], 'readwrite');
+                const store = transaction.objectStore('occurrences');
+                const request = store.delete(id);
+                
+                request.onsuccess = () => {
+                    alert('Ocorrencia excluida com sucesso!');
+                    loadOccurrences();
+                    loadDashboard();
+                };
+                
+                request.onerror = () => {
+                    alert('Erro ao excluir ocorrencia.');
+                };
+            }
+        }
+        
+        function registerPerson() {
+            // Validar campos obrigatorios
+            if (document.getElementById('pessoa-nome').value === '' ||
+                document.getElementById('pessoa-cpf').value === '' ||
+                document.getElementById('pessoa-tipo').selectedIndex === 0) {
+                alert('Preencha todos os campos obrigatorios!');
+                return;
+            }
+            
+            const pessoa = {
+                nome: document.getElementById('pessoa-nome').value,
+                cpf: document.getElementById('pessoa-cpf').value,
+                tipo: document.getElementById('pessoa-tipo').value,
+                detalhes: document.getElementById('pessoa-detalhes').value,
+                data: new Date()
+            };
+            
+            addPerson(pessoa);
+        }
+        
+        function addPerson(pessoa) {
+            const transaction = db.transaction(['pessoas'], 'readwrite');
+            const store = transaction.objectStore('pessoas');
+            const request = store.add(pessoa);
+            
+            request.onsuccess = () => {
+                alert('Pessoa registrada com sucesso!');
+                document.getElementById('people-form').reset();
+                loadPeople();
+                loadDashboard();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao registrar pessoa. Tente novamente.');
+            };
+        }
+        
+        function loadPeople() {
+            const transaction = db.transaction(['pessoas'], 'readonly');
+            const store = transaction.objectStore('pessoas');
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                const peopleList = document.getElementById('people-list');
+                peopleList.innerHTML = '';
+                
+                if (request.result.length === 0) {
+                    peopleList.innerHTML = '<p>Nenhuma pessoa registrada.</p>';
+                } else {
+                    request.result.forEach(pessoa => {
+                        peopleList.appendChild(createPersonElement(pessoa));
+                    });
+                }
+            };
+            
+            request.onerror = () => {
+                document.getElementById('people-list').innerHTML = '<p>Erro ao carregar pessoas.</p>';
+            };
+        }
+        
+        function createPersonElement(pessoa) {
+            const div = document.createElement('div');
+            div.className = 'people-item';
+            
+            const data = new Date(pessoa.data);
+            const dataFormatada = data.toLocaleString('pt-BR');
+            
+            div.innerHTML = `
+                <div class="occurrence-header">
+                    <div class="occurrence-date"><i class="fas fa-calendar"></i> ${dataFormatada}</div>
+                </div>
+                <div><strong><i class="fas fa-user"></i> Nome:</strong> ${pessoa.nome}</div>
+                <div><strong><i class="fas fa-id-card"></i> CPF:</strong> ${pessoa.cpf}</div>
+                <div><strong><i class="fas fa-tag"></i> Tipo de Abordagem:</strong> ${pessoa.tipo}</div>
+                ${pessoa.detalhes ? `<div class="occurrence-details"><strong><i class="fas fa-info-circle"></i> Detalhes:</strong> ${pessoa.detalhes}</div>` : ''}
+            `;
+            
+            return div;
+        }
+        
+        function registerVehicle() {
+            // Validar campos obrigatorios
+            if (document.getElementById('veiculo-condutor').value === '' ||
+                document.getElementById('veiculo-cpf').value === '' ||
+                document.getElementById('veiculo-cnh').value === '' ||
+                document.getElementById('veiculo-placa').value === '' ||
+                document.getElementById('veiculo-bairro').value === '' ||
+                document.getElementById('veiculo-tipo').selectedIndex === 0) {
+                alert('Preencha todos os campos obrigatorios!');
+                return;
+            }
+            
+            const veiculo = {
+                condutor: document.getElementById('veiculo-condutor').value,
+                cpf: document.getElementById('veiculo-cpf').value,
+                cnh: document.getElementById('veiculo-cnh').value,
+                placa: document.getElementById('veiculo-placa').value,
+                bairro: document.getElementById('veiculo-bairro').value,
+                tipo: document.getElementById('veiculo-tipo').value,
+                detalhes: document.getElementById('veiculo-detalhes').value,
+                data: new Date()
+            };
+            
+            addVehicle(veiculo);
+        }
+        
+        function addVehicle(veiculo) {
+            const transaction = db.transaction(['veiculos'], 'readwrite');
+            const store = transaction.objectStore('veiculos');
+            const request = store.add(veiculo);
+            
+            request.onsuccess = () => {
+                alert('Veiculo registrado com sucesso!');
+                document.getElementById('vehicle-form').reset();
+                loadVehicles();
+                loadDashboard();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao registrar veiculo. Tente novamente.');
+            };
+        }
+        
+        function loadVehicles() {
+            const transaction = db.transaction(['veiculos'], 'readonly');
+            const store = transaction.objectStore('veiculos');
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                const vehicleList = document.getElementById('vehicle-list');
+                vehicleList.innerHTML = '';
+                
+                if (request.result.length === 0) {
+                    vehicleList.innerHTML = '<p>Nenhum veiculo registrado.</p>';
+                } else {
+                    request.result.forEach(veiculo => {
+                        vehicleList.appendChild(createVehicleElement(veiculo));
+                    });
+                }
+            };
+            
+            request.onerror = () => {
+                document.getElementById('vehicle-list').innerHTML = '<p>Erro ao carregar veiculos.</p>';
+            };
+        }
+        
+        function createVehicleElement(veiculo) {
+            const div = document.createElement('div');
+            div.className = 'vehicle-item';
+            
+            const data = new Date(veiculo.data);
+            const dataFormatada = data.toLocaleString('pt-BR');
+            
+            div.innerHTML = `
+                <div class="occurrence-header">
+                    <div class="occurrence-date"><i class="fas fa-calendar"></i> ${dataFormatada}</div>
+                </div>
+                <div><strong><i class="fas fa-user"></i> Condutor:</strong> ${veiculo.condutor}</div>
+                <div><strong><i class="fas fa-id-card"></i> CPF:</strong> ${veiculo.cpf}</div>
+                <div><strong><i class="fas fa-id-card"></i> CNH:</strong> ${veiculo.cnh}</div>
+                <div><strong><i class="fas fa-car"></i> Placa:</strong> ${veiculo.placa}</div>
+                <div><strong><i class="fas fa-map"></i> Bairro:</strong> ${veiculo.bairro}</div>
+                <div><strong><i class="fas fa-tag"></i> Tipo de Veiculo:</strong> ${veiculo.tipo}</div>
+                ${veiculo.detalhes ? `<div class="occurrence-details"><strong><i class="fas fa-info-circle"></i> Detalhes:</strong> ${veiculo.detalhes}</div>` : ''}
+            `;
+            
+            return div;
+        }
+        
+        function registerVTR() {
+            // Validar campos obrigatorios
+            if (document.getElementById('vtr-nome').value === '' ||
+                document.getElementById('vtr-km-inicial').value === '' ||
+                document.getElementById('vtr-km-final').value === '') {
+                alert('Preencha todos os campos obrigatorios!');
+                return;
+            }
+            
+            const kmInicial = parseFloat(document.getElementById('vtr-km-inicial').value);
+            const kmFinal = parseFloat(document.getElementById('vtr-km-final').value);
+            
+            if (kmFinal < kmInicial) {
+                alert('Km final deve ser maior ou igual ao km inicial!');
+                return;
+            }
+            
+            const vtr = {
+                nome: document.getElementById('vtr-nome').value,
+                km_inicial: kmInicial,
+                km_final: kmFinal,
+                observacoes: document.getElementById('vtr-observacao').value,
+                data: new Date()
+            };
+            
+            addVTRControl(vtr);
+        }
+        
+        function addVTRControl(vtr) {
+            const transaction = db.transaction(['controleViaturas'], 'readwrite');
+            const store = transaction.objectStore('controleViaturas');
+            const request = store.add(vtr);
+            
+            request.onsuccess = () => {
+                alert('Viatura registrada com sucesso!');
+                document.getElementById('vtr-form').reset();
+                loadVTRs();
+                loadDashboard();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao registrar viatura. Tente novamente.');
+            };
+        }
+        
+        function loadVTRs() {
+            const transaction = db.transaction(['controleViaturas'], 'readonly');
+            const store = transaction.objectStore('controleViaturas');
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                const vtrList = document.getElementById('vtr-list');
+                vtrList.innerHTML = '';
+                
+                if (request.result.length === 0) {
+                    vtrList.innerHTML = '<p>Nenhuma viatura registrada.</p>';
+                } else {
+                    request.result.forEach(vtr => {
+                        vtrList.appendChild(createVTRElement(vtr));
+                    });
+                }
+            };
+            
+            request.onerror = () => {
+                document.getElementById('vtr-list').innerHTML = '<p>Erro ao carregar viaturas.</p>';
+            };
+        }
+        
+        function createVTRElement(vtr) {
+            const div = document.createElement('div');
+            div.className = 'vtr-item';
+            
+            const data = new Date(vtr.data);
+            const dataFormatada = data.toLocaleString('pt-BR');
+            const kmTotal = vtr.km_final - vtr.km_inicial;
+            
+            div.innerHTML = `
+                <div class="occurrence-header">
+                    <div class="occurrence-date"><i class="fas fa-calendar"></i> ${dataFormatada}</div>
+                </div>
+                <div><strong><i class="fas fa-truck"></i> Viatura:</strong> ${vtr.nome}</div>
+                <div><strong><i class="fas fa-tachometer-alt"></i> Km Inicial:</strong> ${vtr.km_inicial}</div>
+                <div><strong><i class="fas fa-tachometer-alt"></i> Km Final:</strong> ${vtr.km_final}</div>
+                <div><strong><i class="fas fa-road"></i> Km Total:</strong> ${kmTotal}</div>
+                ${vtr.observacoes ? `<div class="occurrence-details"><strong><i class="fas fa-info-circle"></i> Observacoes:</strong> ${vtr.observacoes}</div>` : ''}
+            `;
+            
+            return div;
+        }
+        
+        function registerSparkRadio() {
+            // Validar campos obrigatorios
+            if (document.getElementById('spark-usuario').selectedIndex === 0 ||
+                document.getElementById('spark-arma').selectedIndex === 0 ||
+                document.getElementById('spark-agente').selectedIndex === 0 ||
+                document.getElementById('spark-radio').selectedIndex === 0 ||
+                document.getElementById('spark-cartuchos').value === '') {
+                alert('Preencha todos os campos obrigatorios!');
+                return;
+            }
+            
+            const spark = {
+                usuario: document.getElementById('spark-usuario').value,
+                arma: document.getElementById('spark-arma').value,
+                agente: document.getElementById('spark-agente').value,
+                radio: document.getElementById('spark-radio').value,
+                cartuchos: document.getElementById('spark-cartuchos').value,
+                detalhes: document.getElementById('spark-detalhes').value,
+                status: 'Entregue', // Status inicial
+                data: new Date()
+            };
+            
+            addSparkRadio(spark);
+        }
+        
+        function addSparkRadio(spark) {
+            const transaction = db.transaction(['sparkRadio'], 'readwrite');
+            const store = transaction.objectStore('sparkRadio');
+            const request = store.add(spark);
+            
+            request.onsuccess = () => {
+                alert('Controle de Spark/Radio registrado com sucesso!');
+                document.getElementById('spark-form').reset();
+                loadSparkRadios();
+                loadDashboard();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao registrar controle de Spark/Radio. Tente novamente.');
+            };
+        }
+        
+        function loadSparkRadios() {
+            const transaction = db.transaction(['sparkRadio'], 'readonly');
+            const store = transaction.objectStore('sparkRadio');
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                const sparkList = document.getElementById('spark-list');
+                sparkList.innerHTML = '';
+                
+                if (request.result.length === 0) {
+                    sparkList.innerHTML = '<p>Nenhum registro de Spark/Radio encontrado.</p>';
+                } else {
+                    // Ordenar por data (mais recente primeiro)
+                    request.result.sort((a, b) => new Date(b.data) - new Date(a.data));
+                    
+                    request.result.forEach(spark => {
+                        sparkList.appendChild(createSparkElement(spark));
+                    });
+                }
+            };
+            
+            request.onerror = () => {
+                document.getElementById('spark-list').innerHTML = '<p>Erro ao carregar registros de Spark/Radio.</p>';
+            };
+        }
+        
+        function createSparkElement(spark) {
+            const div = document.createElement('div');
+            div.className = 'spark-item';
+            div.dataset.id = spark.id;
+            
+            const data = new Date(spark.data);
+            const dataFormatada = data.toLocaleString('pt-BR');
+            
+            div.innerHTML = `
+                <div class="occurrence-header">
+                    <div class="occurrence-date"><i class="fas fa-calendar"></i> ${dataFormatada}</div>
+                    <div class="occurrence-status status-${spark.status.toLowerCase()}">
+                        ${spark.status}
+                    </div>
+                </div>
+                <div><strong><i class="fas fa-user"></i> Usuario:</strong> ${spark.usuario}</div>
+                <div><strong><i class="fas fa-gun"></i> Arma (Spark):</strong> ${spark.arma}</div>
+                <div><strong><i class="fas fa-user-shield"></i> Entregue por:</strong> ${spark.agente}</div>
+                <div><strong><i class="fas fa-walkie-talkie"></i> Radio:</strong> ${spark.radio}</div>
+                <div><strong><i class="fas fa-box"></i> Cartuchos:</strong> ${spark.cartuchos}</div>
+                ${spark.detalhes ? `<div class="occurrence-details"><strong><i class="fas fa-info-circle"></i> Detalhes:</strong> ${spark.detalhes}</div>` : ''}
+            `;
+            
+            // Adicionar botões de ação se for admin
+            if (isAdmin) {
+                const actionButtons = document.createElement('div');
+                actionButtons.className = 'action-buttons';
+                
+                if (spark.status === 'Entregue') {
+                    const receiveBtn = document.createElement('button');
+                    receiveBtn.className = 'action-btn status';
+                    receiveBtn.innerHTML = '<i class="fas fa-check"></i> Marcar como Recebida';
+                    receiveBtn.addEventListener('click', () => updateSparkStatus(spark.id, 'Recebida'));
+                    actionButtons.appendChild(receiveBtn);
+                }
+                
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'action-btn delete';
+                deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Excluir';
+                deleteBtn.addEventListener('click', () => deleteSparkRadio(spark.id));
+                actionButtons.appendChild(deleteBtn);
+                
+                div.appendChild(actionButtons);
+            }
+            
+            return div;
+        }
+        
+        function updateSparkStatus(id, newStatus) {
+            const transaction = db.transaction(['sparkRadio'], 'readwrite');
+            const store = transaction.objectStore('sparkRadio');
+            const request = store.get(id);
+            
+            request.onsuccess = () => {
+                const spark = request.result;
+                spark.status = newStatus;
+                
+                const updateRequest = store.put(spark);
+                
+                updateRequest.onsuccess = () => {
+                    alert('Status atualizado com sucesso!');
+                    loadSparkRadios();
+                };
+                
+                updateRequest.onerror = () => {
+                    alert('Erro ao atualizar status.');
+                };
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao buscar registro.');
+            };
+        }
+        
+        function deleteSparkRadio(id) {
+            if (confirm('Tem certeza que deseja excluir este registro?')) {
+                const transaction = db.transaction(['sparkRadio'], 'readwrite');
+                const store = transaction.objectStore('sparkRadio');
+                const request = store.delete(id);
+                
+                request.onsuccess = () => {
+                    alert('Registro excluido com sucesso!');
+                    loadSparkRadios();
+                    loadDashboard();
+                };
+                
+                request.onerror = () => {
+                    alert('Erro ao excluir registro.');
+                };
+            }
+        }
+        
+        function loadAdminData() {
+            // Carregar dados de viaturas
+            loadOptionsForAdmin('viaturas', 'vtr-type-list');
+            
+            // Carregar dados de tipos de ocorrencia
+            loadOptionsForAdmin('tiposOcorrencia', 'occurrence-type-list');
+            
+            // Carregar dados de status de atendimento
+            loadOptionsForAdmin('statusAtendimento', 'status-type-list');
+            
+            // Carregar dados de spark/radio
+            loadOptionsForAdmin('sparkUsuarios', 'spark-user-list');
+            loadOptionsForAdmin('sparkArmas', 'spark-gun-list');
+            loadOptionsForAdmin('sparkAgentes', 'spark-agent-list');
+            loadOptionsForAdmin('sparkRadios', 'spark-radio-list');
+        }
+        
+        function loadOptionsForAdmin(storeName, listId) {
+            const transaction = db.transaction([storeName], 'readonly');
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+            
+            request.onsuccess = () => {
+                const list = document.getElementById(listId);
+                if (!list) return;
+                
+                list.innerHTML = '';
+                
+                if (request.result.length === 0) {
+                    list.innerHTML = '<p>Nenhum item cadastrado.</p>';
+                } else {
+                    request.result.forEach(item => {
+                        list.appendChild(createAdminItemElement(item, storeName));
+                    });
+                }
+            };
+            
+            request.onerror = () => {
+                const list = document.getElementById(listId);
+                if (list) list.innerHTML = '<p>Erro ao carregar dados.</p>';
+            };
+        }
+        
+        function createAdminItemElement(item, storeName) {
+            const div = document.createElement('div');
+            div.className = 'admin-item';
+            div.dataset.id = item.id;
+            
+            div.innerHTML = `
+                <div><strong>${item.nome || item.numero}</strong></div>
+            `;
+            
+            // Adicionar botão de exclusão
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'action-btn delete';
+            deleteBtn.innerHTML = '<i class="fas fa-trash"></i> Excluir';
+            deleteBtn.addEventListener('click', () => deleteAdminItem(item.id, storeName));
+            
+            div.appendChild(deleteBtn);
+            
+            return div;
+        }
+        
+        function deleteAdminItem(id, storeName) {
+            if (confirm('Tem certeza que deseja excluir este item?')) {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.delete(id);
+                
+                request.onsuccess = () => {
+                    alert('Item excluido com sucesso!');
+                    loadAdminData();
+                    loadSelectOptions();
+                };
+                
+                request.onerror = () => {
+                    alert('Erro ao excluir item.');
+                };
+            }
+        }
+        
+        function addVTR() {
+            const nome = document.getElementById('vtr-type-name').value.trim();
+            
+            if (!nome) {
+                alert('Digite o nome da viatura!');
+                return;
+            }
+            
+            const transaction = db.transaction(['viaturas'], 'readwrite');
+            const store = transaction.objectStore('viaturas');
+            const request = store.add({ nome: nome });
+            
+            request.onsuccess = () => {
+                alert('Viatura adicionada com sucesso!');
+                document.getElementById('vtr-type-name').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar viatura. Talvez ela ja exista.');
+            };
+        }
+        
+        function addOccurrenceType() {
+            const nome = document.getElementById('occurrence-type-name').value.trim();
+            
+            if (!nome) {
+                alert('Digite o tipo de ocorrencia!');
+                return;
+            }
+            
+            const transaction = db.transaction(['tiposOcorrencia'], 'readwrite');
+            const store = transaction.objectStore('tiposOcorrencia');
+            const request = store.add({ nome: nome });
+            
+            request.onsuccess = () => {
+                alert('Tipo de ocorrencia adicionado com sucesso!');
+                document.getElementById('occurrence-type-name').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar tipo de ocorrencia. Talvez ele ja exista.');
+            };
+        }
+        
+        function addStatusType() {
+            const nome = document.getElementById('status-type-name').value.trim();
+            
+            if (!nome) {
+                alert('Digite o status de atendimento!');
+                return;
+            }
+            
+            const transaction = db.transaction(['statusAtendimento'], 'readwrite');
+            const store = transaction.objectStore('statusAtendimento');
+            const request = store.add({ nome: nome });
+            
+            request.onsuccess = () => {
+                alert('Status de atendimento adicionado com sucesso!');
+                document.getElementById('status-type-name').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar status de atendimento. Talvez ele ja exista.');
+            };
+        }
+        
+        function addSparkUser() {
+            const nome = document.getElementById('spark-user-name').value.trim();
+            
+            if (!nome) {
+                alert('Digite o nome do usuario!');
+                return;
+            }
+            
+            const transaction = db.transaction(['sparkUsuarios'], 'readwrite');
+            const store = transaction.objectStore('sparkUsuarios');
+            const request = store.add({ nome: nome });
+            
+            request.onsuccess = () => {
+                alert('Usuario adicionado com sucesso!');
+                document.getElementById('spark-user-name').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar usuario. Talvez ele ja exista.');
+            };
+        }
+        
+        function addSparkGun() {
+            const numero = document.getElementById('spark-gun-number').value.trim();
+            
+            if (!numero) {
+                alert('Digite o numero da arma!');
+                return;
+            }
+            
+            const transaction = db.transaction(['sparkArmas'], 'readwrite');
+            const store = transaction.objectStore('sparkArmas');
+            const request = store.add({ numero: numero });
+            
+            request.onsuccess = () => {
+                alert('Arma adicionada com sucesso!');
+                document.getElementById('spark-gun-number').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar arma. Talvez ela ja exista.');
+            };
+        }
+        
+        function addSparkAgent() {
+            const nome = document.getElementById('spark-agent-name').value.trim();
+            
+            if (!nome) {
+                alert('Digite o nome do agente!');
+                return;
+            }
+            
+            const transaction = db.transaction(['sparkAgentes'], 'readwrite');
+            const store = transaction.objectStore('sparkAgentes');
+            const request = store.add({ nome: nome });
+            
+            request.onsuccess = () => {
+                alert('Agente adicionado com sucesso!');
+                document.getElementById('spark-agent-name').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar agente. Talvez ele ja exista.');
+            };
+        }
+        
+        function addSparkRadioItem() {
+            const numero = document.getElementById('spark-radio-number').value.trim();
+            
+            if (!numero) {
+                alert('Digite o numero do radio!');
+                return;
+            }
+            
+            const transaction = db.transaction(['sparkRadios'], 'readwrite');
+            const store = transaction.objectStore('sparkRadios');
+            const request = store.add({ numero: numero });
+            
+            request.onsuccess = () => {
+                alert('Radio adicionado com sucesso!');
+                document.getElementById('spark-radio-number').value = '';
+                loadAdminData();
+                loadSelectOptions();
+            };
+            
+            request.onerror = () => {
+                alert('Erro ao adicionar radio. Talvez ele ja exista.');
+            };
+        }
+        
+        function restoreDefaultVTRs() {
+            if (confirm('Isso ira restaurar as viaturas padrao. Deseja continuar?')) {
+                const defaultVTRs = ['VTR 01', 'VTR 02', 'VTR 03', 'VTR 04'];
+                
+                const transaction = db.transaction(['viaturas'], 'readwrite');
+                const store = transaction.objectStore('viaturas');
+                
+                // Limpar todas as viaturas
+                store.clear();
+                
+                // Adicionar viaturas padrao
+                defaultVTRs.forEach(vtr => {
+                    store.add({ nome: vtr });
+                });
+                
+                transaction.oncomplete = () => {
+                    alert('Viaturas padrao restauradas com sucesso!');
+                    loadAdminData();
+                    loadSelectOptions();
+                };
+                
+                transaction.onerror = () => {
+                    alert('Erro ao restaurar viaturas padrao.');
+                };
+            }
+        }
+        
+        function restoreDefaultTypes() {
+            if (confirm('Isso ira restaurar os tipos de ocorrencia padrao. Deseja continuar?')) {
+                const defaultTypes = [
+                    'Fiscalizacao',
+                    'Atendimento a acidentes',
+                    'Apoio a eventos',
+                    'Patrulhamento preventivo',
+                    'Outros'
+                ];
+                
+                const transaction = db.transaction(['tiposOcorrencia'], 'readwrite');
+                const store = transaction.objectStore('tiposOcorrencia');
+                
+                // Limpar todos os tipos
+                store.clear();
+                
+                // Adicionar tipos padrao
+                defaultTypes.forEach(tipo => {
+                    store.add({ nome: tipo });
+                });
+                
+                transaction.oncomplete = () => {
+                    alert('Tipos de ocorrencia padrao restaurados com sucesso!');
+                    loadAdminData();
+                    loadSelectOptions();
+                };
+                
+                transaction.onerror = () => {
+                    alert('Erro ao restaurar tipos de ocorrencia padrao.');
+                };
+            }
+        }
+        
+        function restoreDefaultStatus() {
+            if (confirm('Isso ira restaurar os status de atendimento padrao. Deseja continuar?')) {
+                const defaultStatus = ['Pendente', 'Atendido'];
+                
+                const transaction = db.transaction(['statusAtendimento'], 'readwrite');
+                const store = transaction.objectStore('statusAtendimento');
+                
+                // Limpar todos os status
+                store.clear();
+                
+                // Adicionar status padrao
+                defaultStatus.forEach(status => {
+                    store.add({ nome: status });
+                });
+                
+                transaction.oncomplete = () => {
+                    alert('Status de atendimento padrao restaurados com sucesso!');
+                    loadAdminData();
+                    loadSelectOptions();
+                };
+                
+                transaction.onerror = () => {
+                    alert('Erro ao restaurar status de atendimento padrao.');
+                };
+            }
+        }
+        
+        function restoreDefaultSpark() {
+            if (confirm('Isso ira restaurar as opcoes padrao do Spark/Radio. Deseja continuar?')) {
+                const defaultUsers = ['Agente Silva', 'Agente Santos', 'Agente Oliveira'];
+                const defaultGuns = ['SPK-001', 'SPK-002', 'SPK-003'];
+                const defaultAgents = ['Sargento Costa', 'Cabo Martins'];
+                const defaultRadios = ['RAD-001', 'RAD-002', 'RAD-003', 'RAD-004'];
+                
+                const transaction = db.transaction([
+                    'sparkUsuarios', 'sparkArmas', 'sparkAgentes', 'sparkRadios'
+                ], 'readwrite');
+                
+                // Limpar e restaurar usuarios
+                const userStore = transaction.objectStore('sparkUsuarios');
+                userStore.clear();
+                defaultUsers.forEach(user => {
+                    userStore.add({ nome: user });
+                });
+                
+                // Limpar e restaurar armas
+                const gunStore = transaction.objectStore('sparkArmas');
+                gunStore.clear();
+                defaultGuns.forEach(gun => {
+                    gunStore.add({ numero: gun });
+                });
+                
+                // Limpar e restaurar agentes
+                const agentStore = transaction.objectStore('sparkAgentes');
+                agentStore.clear();
+                defaultAgents.forEach(agent => {
+                    agentStore.add({ nome: agent });
+                });
+                
+                // Limpar e restaurar radios
+                const radioStore = transaction.objectStore('sparkRadios');
+                radioStore.clear();
+                defaultRadios.forEach(radio => {
+                    radioStore.add({ numero: radio });
+                });
+                
+                transaction.oncomplete = () => {
+                    alert('Opcoes padrao do Spark/Radio restauradas com sucesso!');
+                    loadAdminData();
+                    loadSelectOptions();
+                };
+                
+                transaction.onerror = () => {
+                    alert('Erro ao restaurar opcoes padrao do Spark/Radio.');
+                };
+            }
+        }
+        
+        function loadDashboard() {
+            // Carregar totais para o dashboard
+            Promise.all([
+                countItems('occurrences'),
+                countItems('pessoas'),
+                countItems('veiculos'),
+                countItems('sparkRadio')
+            ]).then(([ocorrencias, pessoas, veiculos, sparks]) => {
+                document.getElementById('total-ocorrencias').textContent = ocorrencias;
+                document.getElementById('total-pessoas').textContent = pessoas;
+                document.getElementById('total-veiculos').textContent = veiculos;
+                document.getElementById('total-sparks').textContent = sparks;
+                
+                // Carregar últimas ocorrências
+                loadRecentOccurrences();
+            });
+        }
+        
+        function countItems(storeName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.count();
+                
+                request.onsuccess = () => {
+                    resolve(request.result);
+                };
+                
+                request.onerror = () => {
+                    reject(0);
+                };
+            });
+        }
+        
+        function loadRecentOccurrences() {
+            const transaction = db.transaction(['occurrences'], 'readonly');
+            const store = transaction.objectStore('occurrences');
+            const request = store.index('data').openCursor(null, 'prev');
+            
+            const recentList = document.getElementById('recent-occurrences');
+            recentList.innerHTML = '';
+            let count = 0;
+            
+            request.onsuccess = () => {
+                const cursor = request.result;
+                if (cursor && count < 5) {
+                    recentList.appendChild(createOccurrenceElement(cursor.value));
+                    count++;
+                    cursor.continue();
+                } else if (count === 0) {
+                    recentList.innerHTML = '<p>Nenhuma ocorrencia recente.</p>';
+                }
+            };
+            
+            request.onerror = () => {
+                recentList.innerHTML = '<p>Erro ao carregar ocorrencias recentes.</p>';
+            };
+        }
+        
+        function generateReport() {
+            alert('Funcionalidade de relatorios sera implementada em breve!');
+        }
+    </script>
+</body>
+</html>
